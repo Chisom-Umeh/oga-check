@@ -26,10 +26,12 @@ export function analyze({ mint, info, pools, chain, usdNgn, amountNgn = 50000, n
   const amountUsd = usdNgn ? amountNgn / usdNgn : null;
 
   // --- Authorities: chain is the source of truth, CoinGecko is the cross-check
-  const stable = (info?.categories || []).some((c) => /stablecoin/i.test(c));
+  const STABLE_MINTS = new Set(["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB"]); // USDC, USDT, PYUSD, USD1
+  const stable = STABLE_MINTS.has(mint) || (info?.categories || []).some((c) => /stablecoin/i.test(c));
   if (chain && !chain.notFound && !chain.notMint && chain.mintAuthority !== undefined) {
     const open = chain.mintAuthority !== null;
-    add({ id: "mint", source: "Solana RPC", level: open ? (stable ? "warn" : "bad") : "ok", value: open ? (stable ? "issuer" : "open") : "renounced" });
+    add({ id: "mint", source: "Solana RPC", level: open ? (stable ? "ok" : "bad") : "ok", value: open ? (stable ? "issuer" : "open") : "renounced" });
     const fz = chain.freezeAuthority !== null;
     add({ id: "freeze", source: "Solana RPC", level: fz ? (stable ? "ok" : "warn") : "ok", value: fz ? (stable ? "issuer" : "set") : "none" });
     if (info?.mint_authority) {
@@ -63,7 +65,7 @@ export function analyze({ mint, info, pools, chain, usdNgn, amountNgn = 50000, n
     }
     // 24h buys vs sells on top pool
     const t = topPool?.transactions?.h24;
-    if (t && t.buys + t.sells >= 50) {
+    if (t && t.buys + t.sells >= 50 && !stable) {
       const sellShare = t.sells / (t.buys + t.sells);
       add({ id: "sells", source: "CoinGecko API", level: sellShare > 0.7 ? "warn" : "ok", value: { buys: t.buys, sells: t.sells, sellShare } });
     }
@@ -71,10 +73,12 @@ export function analyze({ mint, info, pools, chain, usdNgn, amountNgn = 50000, n
 
   // --- Holders (CoinGecko token info)
   const top10 = num(info?.holders?.distribution_percentage?.top_10);
-  if (top10 != null) add({ id: "holders", source: "CoinGecko API", level: top10 > 60 ? "bad" : top10 > 40 ? "warn" : "ok", value: { top10, count: info.holders.count } });
+  // An established token with deep liquidity can have a high top-10 share (exchange and treasury wallets), so that alone is amber, not red.
+  const established = findings.some((f) => f.id === "liquidity" && f.level === "ok") && findings.some((f) => f.id === "age" && f.level === "ok");
+  if (top10 != null) add({ id: "holders", source: "CoinGecko API", level: top10 > 60 ? (established ? "warn" : "bad") : top10 > 40 ? "warn" : "ok", value: { top10, count: info.holders.count } });
   const dev = num(info?.developer_holding_percentage);
   if (dev != null) add({ id: "dev", source: "CoinGecko API", level: dev > 20 ? "bad" : dev > 10 ? "warn" : "ok", value: dev });
-  if (info?.is_honeypot === true) add({ id: "honeypot", source: "CoinGecko API", level: "bad", value: true });
+  if (info?.is_honeypot === true || info?.is_honeypot === "yes") add({ id: "honeypot", source: "CoinGecko API", level: "bad", value: true });
   if (info?.gt_score != null) add({ id: "gt", source: "CoinGecko API", level: info.gt_score < 30 ? "bad" : info.gt_score < 50 ? "warn" : "ok", value: info.gt_score });
 
   const bad = findings.filter((f) => f.level === "bad").length;

@@ -13,4 +13,4 @@ http.createServer(async (req, res) => {
   const r = await worker.fetch(new Request(`http://localhost:${port}${req.url}`, { method: req.method }), env);
   res.writeHead(r.status, Object.fromEntries(r.headers));
   res.end(Buffer.from(await r.arrayBuffer()));
-}).listen(port, () => console.log(`Oga Check on http://localhost:${port}  (mode=${env.OGA_MODE || "mock"}, key=${env.COINGECKO_API_KEY ? "set" : "none"})`));
+}).listen(port, () => console.log(`Oga Check on http://localhost:${port}  (mode=${env.OGA_MODE || "mock"}, key=${(env.COINGECKO_PRO_API_KEY || env.COINGECKO_API_KEY) ? "set" : "none"})`));

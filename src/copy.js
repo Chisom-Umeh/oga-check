@@ -51,7 +51,8 @@ export function sentence(f, lang) {
         ? `If you put ${ngn(v.amountNgn)} come sell am back for ${v.pool}, you go lose about ${ngn(v.lossNgn)} (${v.lossPct.toFixed(1)}%) for slippage and fees.`
         : `Put in ${ngn(v.amountNgn)} and sell straight back in ${v.pool}: expect to lose about ${ngn(v.lossNgn)} (${v.lossPct.toFixed(1)}%) to slippage and fees.`;
     case "age": {
-      const d = v < 1 ? `${Math.max(1, Math.round(v * 24))} hours` : `${Math.round(v)} days`;
+      const unit = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      const d = v < 1 / 24 ? unit(Math.max(1, Math.round(v * 1440)), "minute") : v < 1 ? unit(Math.max(1, Math.round(v * 24)), "hour") : unit(Math.round(v), "day");
       return pcm ? `Di oldest pool dey ${d} old. ${f.level === "ok" ? "" : "Too new; plenty rug-pulls happen for first days."}`
                  : `The oldest pool is ${d} old. ${f.level === "ok" ? "" : "Very new: most rug-pulls happen in the first days."}`;
     }

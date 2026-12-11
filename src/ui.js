@@ -65,7 +65,9 @@ function run(){
 }
 $("go").onclick=run;$("mint").onkeydown=function(e){if(e.key==="Enter")run()};
 fetch("/api/samples").then(function(r){return r.json()}).then(function(j){
-  $("chips").innerHTML=(j.mode==="live"?[]:j.samples).map(function(s){return '<button class="ghost" data-m="'+esc(s.mint)+'">'+esc(s.label)+'</button>'}).join("");
+  $("chips").innerHTML=j.samples.map(function(s){return '<button class="ghost" data-m="'+esc(s.mint)+'">'+esc(s.label)+'</button>'}).join("")+(j.mode==="live"?'<button class="ghost" id="newtok">Check a brand-new token</button>':"");
+  if($("newtok"))$("newtok").onclick=function(){$("out").innerHTML='<div class="card s">Finding a brand-new token\u2026</div>';
+    fetch("/api/new").then(function(r){return r.json()}).then(function(n){if(n.error){$("out").innerHTML='<div class="card"><b>'+esc(n.message)+'</b></div>';return}$("mint").value=n.mint;$("amt").value=500000;run()})};
   Array.prototype.forEach.call(document.querySelectorAll("[data-m]"),function(b){b.onclick=function(){$("mint").value=b.getAttribute("data-m");run()}});
 });
 </script></body></html>`;
