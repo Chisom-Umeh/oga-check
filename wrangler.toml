@@ -1,0 +1,9 @@
+name = "oga-check"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+OGA_MODE = "live"
+COINGECKO_BASE = "pro"
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+# COINGECKO_API_KEY is a secret: `npx wrangler secret put COINGECKO_API_KEY` (needs Chisom's OK + login)

@@ -1,0 +1,14 @@
+{
+  "name": "oga-check",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plain-English (and Pidgin) pre-swap check for Solana tokens, with exit cost in naira. CoinGecko API + Solana RPC on Cloudflare Workers.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "dev:worker": "npx wrangler dev",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
