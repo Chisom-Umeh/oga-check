@@ -57,7 +57,7 @@ CoinGecko data is the core of every verdict:
 
 The pool reserves feed a constant-product estimate of the **exit cost in naira** for the amount the user types. Every result includes a "Where every number came from" list showing each call made. No LLM writes the text: each sentence is a template filled with numbers from the data, so nothing is invented.
 
-"Data by CoinGecko API" is shown on every page.
+"Powered by CoinGecko API" and "On-chain data provided by GeckoTerminal" (per CoinGecko's attribution guide) are shown under every result and in the footer.
 
 ## How Solana is used
 
@@ -99,4 +99,4 @@ src/fixtures.js    DEMO data for offline use
 test/              node:test suite
 ```
 
-Data by CoinGecko API. Licence: MIT.
+Powered by CoinGecko API. Licence: MIT.

@@ -32,7 +32,7 @@ footer{margin-top:28px;color:var(--mut);font-size:13px}a{color:var(--g)}
 <div class="chips" id="chips"></div>
 <div id="out"></div>
 <footer>
-<p><b>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></b> (prices, pools, holders, naira rate) and <b>Solana RPC</b> (mint &amp; freeze authority read straight from the chain).</p>
+<p><b>Powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></b>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> (prices, pools, holders, naira rate) and <b>Solana RPC</b> (mint &amp; freeze authority read straight from the chain).</p>
 <p>Not financial advice. Built for the CoinGecko × Superteam Long Tail hackathon.</p></footer>
 </main>
 <script>
@@ -52,7 +52,7 @@ function render(){
   v.lines.forEach(function(l){
     h+='<div class="item"><div class="dot '+l.level+'"></div><div><div class="t">'+esc(l.title)+'</div><div>'+esc(l.text)+'</div><div class="s">source: '+esc(l.source)+'</div></div></div>'});
   h+='<div class="s" style="margin-top:10px">'+esc(v.disclaimer)+'</div>';
-  h+='<details><summary>Where every number came from</summary>'+r.trace.map(function(t){return '<div><code>'+esc(t.source)+' '+esc(t.endpoint)+'</code> &mdash; '+esc(t.label)+' &mdash; '+(t.ok?"ok":esc(t.error||"failed"))+'</div>'}).join("")+'</details></div>';
+  h+='<details><summary>Where every number came from</summary>'+r.trace.map(function(t){return '<div><code>'+esc(t.source)+' '+esc(t.endpoint)+'</code> &mdash; '+esc(t.label)+' &mdash; '+(t.ok?"ok":esc(t.error||"failed"))+'</div>'}).join("")+'</details></div><div class="s" style="margin-top:8px">Powered by CoinGecko API &middot; On-chain data provided by GeckoTerminal</div>';
   $("out").innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){lang=b.getAttribute("data-l");render()}});
 }
